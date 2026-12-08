@@ -82,6 +82,25 @@ function renderCards(items) {
  */
 export async function loadDashboardData() {
   // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    cardsGridEl.innerHTML = "";
+    emptyStateEl.classList.add("hidden");
+    errorMessageEl.textContent =
+      error && error.message ? error.message : "Unable to load external API data.";
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -90,6 +109,22 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const query = searchInput.value.trim().toLowerCase();
+  const selectedGroup = categoryFilter.value;
+
+  const filteredItems = allItems.filter(function matchesCriteria(item) {
+    const matchesGroup =
+      selectedGroup === "all" || String(item.userId) === String(selectedGroup);
+
+    const titleText = String(item.title || "").toLowerCase();
+    const bodyText = String(item.body || "").toLowerCase();
+    const matchesQuery =
+      query === "" || titleText.includes(query) || bodyText.includes(query);
+
+    return matchesGroup && matchesQuery;
+  });
+
+  renderCards(filteredItems);
 }
 
 // Event Listeners
