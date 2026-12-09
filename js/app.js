@@ -71,6 +71,7 @@ function renderCards(items) {
  * TODO (Part A): Fetch dashboard data asynchronously with full error boundaries.
  * 1. Show `loadingStateEl`, hide `errorStateEl` and `emptyStateEl`, clear `cardsGridEl`,
  *    and set status pill to `"LOADING"`.
+  
  * 2. Inside `try`:
  *    - Call `allItems = await getDashboardItems();`
  *    - Call `applyFilters();` so active search/filter inputs are respected.
@@ -82,6 +83,22 @@ function renderCards(items) {
  */
 export async function loadDashboardData() {
   // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -90,6 +107,24 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const query = searchInput.value.toLowerCase().trim();
+  const selectedCategory = categoryFilter.value;
+
+  const filtered = allItems.filter((item) => {
+    const matchesSearch =
+      query === "" ||
+      String(item.title ?? "").toLowerCase().includes(query) ||
+      String(item.body ?? "").toLowerCase().includes(query);
+
+    const matchesCategory =
+      !selectedCategory ||
+      selectedCategory === "all" ||
+      String(item.userId) === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderCards(filtered);
 }
 
 // Event Listeners
