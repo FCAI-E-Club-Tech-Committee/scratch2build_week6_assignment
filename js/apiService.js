@@ -7,7 +7,7 @@
  * async/await, fetch(), and explicit HTTP status guards (!response.ok).
  */
 
-const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
+const WEATHER_API_URL ="https://api.open-meteo.com/v1/forecast?latitude=30.04&longitude=31.23&hourly=temperature_2m,weather_code&timezone=auto&forecast_days=2";
 
 /**
  * 1. Core HTTP JSON helper.
@@ -20,12 +20,24 @@ const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
  * @param {RequestInit} [options={}]
  * @returns {Promise<any>}
  */
-export async function fetchJson(url, options = {}) {
+
   // TODO (Step 1): Execute fetch(url, { ...options, headers: { Accept: "application/json", ...options.headers } })
-  // TODO (Step 2): Check if (!response.ok) -> throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`)
-  // TODO (Step 3): Return await response.json()
-  throw new Error("fetchJson() is not implemented yet.");
-}
+
+export async function fetchJson(url, options = {}) {
+  const response = await fetch(url, { ...options,
+    headers: { Accept: "application/json", ...options.headers },
+  });
+
+      // TODO (Step 2): Check if (!response.ok) -> throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`)
+    if(!response.ok) {
+      throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`
+        );
+    }
+
+    // TODO (Step 3): Return await response.json()
+    return await response.json();
+  }
+
 
 /**
  * 2. Retrieves dashboard records from the configured public REST API.
@@ -34,7 +46,43 @@ export async function fetchJson(url, options = {}) {
  *
  * @returns {Promise<Array<{ id: number|string, userId: number|string, title: string, body: string }>>}
  */
-export async function getDashboardItems() {
-  // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
-  return [];
+
+//Converts Open-Meteo weather codes into readable descriptions.
+
+  function getWeatherDescription(code) {
+  if (code === 0) return "Clear sky";
+  if (code <= 3) return "Partly cloudy";
+  if (code <= 48) return "Fog";
+  if (code <= 57) return "Drizzle";
+  if (code <= 67) return "Rain";
+  if (code <= 77) return "Snow";
+  if (code <= 82) return "Rain showers";
+  if (code <= 86) return "Snow showers";
+  return "Thunderstorm";
 }
+
+  // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
+export async function getDashboardItems() {
+  const data = await fetchJson(WEATHER_API_URL);
+
+  if (
+    !data.hourly ||
+    !Array.isArray(data.hourly.time) ||
+    !Array.isArray(data.hourly.temperature_2m) ||
+    !Array.isArray(data.hourly.weather_code)
+  ) {
+    throw new Error("Invalid API response: hourly weather data was not found.");
+  }
+
+
+  // return 
+  return data.hourly.time.map((time, index) => ({
+  id: index + 1,
+  userId: Math.floor(index / 10) + 1,
+  title: time.replace("T", " "),
+  body: `${data.hourly.temperature_2m[index]}°C · ${getWeatherDescription(
+    data.hourly.weather_code[index]
+  )}`,
+}));
+}
+

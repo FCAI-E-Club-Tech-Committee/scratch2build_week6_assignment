@@ -81,8 +81,33 @@ function renderCards(items) {
  *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
  */
 export async function loadDashboardData() {
-  // Write your try / catch / finally implementation here
+  // 1. Show `loadingStateEl`, hide `errorStateEl` and `emptyStateEl`, clear `cardsGridEl`,and set status pill to `"LOADING"`.
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML ="";
+  setStatusPill("LOADING");
+
+//  2. Inside `try`: - Call `allItems = await getDashboardItems();` - Call `applyFilters();` so active search/filter inputs are respected.
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  }
+//  3. Inside `catch (error)`: - Set `errorMessageEl.textContent = error.message;` - Show `errorStateEl` and set status pill to `"ERROR"`.
+  catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  }
+  /*4. Inside `finally`:
+ *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
+ */
+  finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
+
+
 
 /**
  * TODO (Part B): Filter `allItems` using `searchInput.value` and `categoryFilter.value`,
@@ -90,6 +115,17 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const keyword = searchInput.value.trim().toLowerCase();
+    const group = categoryFilter.value;
+
+    const filtered = allItems.filter((item) => {
+      const matchesSearch =
+      item.title.toLowerCase().includes(keyword) ||
+      item.body.toLowerCase().includes(keyword);
+    const matchesGroup = group === "all" || String(item.userId) === group;
+    return matchesSearch && matchesGroup;
+  });
+  renderCards(filtered);
 }
 
 // Event Listeners
