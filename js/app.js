@@ -110,7 +110,7 @@ export function applyFilters() {
 
   const result = allItems.filter(item =>
     item.title.toLowerCase().includes(searchValue) &&
-    String(item.userId) === filterValue
+    (String(item.userId) === filterValue || filterValue === "all")
   );
   renderCards(result);
 }
