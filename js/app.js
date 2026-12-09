@@ -81,7 +81,22 @@ function renderCards(items) {
  *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
  */
 export async function loadDashboardData() {
+  loadingStateEl.classList.remove("hidden");
+  emptyStateEl.classList.add("hidden");
+  errorStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
   // Write your try / catch / finally implementation here
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -90,6 +105,14 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const searchValue = searchInput.value.toLowerCase().trim();
+  const filterValue = categoryFilter.value;
+
+  const result = allItems.filter(item =>
+    item.title.toLowerCase().includes(searchValue) &&
+    String(item.userId) === filterValue
+  );
+  renderCards(result);
 }
 
 // Event Listeners
