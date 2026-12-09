@@ -21,10 +21,19 @@ const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
  * @returns {Promise<any>}
  */
 export async function fetchJson(url, options = {}) {
-  // TODO (Step 1): Execute fetch(url, { ...options, headers: { Accept: "application/json", ...options.headers } })
-  // TODO (Step 2): Check if (!response.ok) -> throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`)
-  // TODO (Step 3): Return await response.json()
-  throw new Error("fetchJson() is not implemented yet.");
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Accept: "application/json",
+      ...options.headers,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`);
+  }
+
+  return await response.json();
 }
 
 /**
@@ -35,6 +44,6 @@ export async function fetchJson(url, options = {}) {
  * @returns {Promise<Array<{ id: number|string, userId: number|string, title: string, body: string }>>}
  */
 export async function getDashboardItems() {
-  // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
-  return [];
+  const data = await fetchJson(DEFAULT_API_URL);
+  return Array.isArray(data) ? data : [];
 }
