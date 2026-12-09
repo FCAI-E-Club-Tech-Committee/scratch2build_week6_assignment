@@ -36,6 +36,34 @@ function setStatusPill(state, label = state) {
 }
 
 /**
+ * Populates `#category-filter` options dynamically from fetched items while preserving selection.
+ */
+function populateCategories(items) {
+  if (!categoryFilter) return;
+
+  const categories = [
+    ...new Set(
+      items
+        .map((item) => item.category)
+        .filter((cat) => typeof cat === "string" && cat.trim().length > 0)
+    ),
+  ];
+
+  const previousValue = categoryFilter.value || "all";
+  categoryFilter.innerHTML =
+    `<option value="all">All Categories</option>` +
+    categories
+      .map((cat) => `<option value="${cat}">${cat}</option>`)
+      .join("");
+
+  if (categories.includes(previousValue)) {
+    categoryFilter.value = previousValue;
+  } else {
+    categoryFilter.value = "all";
+  }
+}
+
+/**
  * Renders an array of records into `#cards-grid`, or toggles `#empty-state` if empty.
  */
 function renderCards(items) {
@@ -53,14 +81,19 @@ function renderCards(items) {
     .map(
       (item) => `
       <article class="data-card">
+        ${
+          item.thumbnail
+            ? `<img src="${item.thumbnail}" alt="${item.title}" class="card-img" />`
+            : ""
+        }
         <div>
           <div class="card-meta">
-            <span>Record #${item.id}</span>
-            <span class="card-badge">Group ${item.userId ?? "General"}</span>
+            <span>$${item.price} • ★ ${item.rating}</span>
+            <span class="card-badge">${item.category ?? "General"}</span>
           </div>
           <h2>${item.title}</h2>
         </div>
-        <p>${item.body}</p>
+        <p>${item.description ?? ""}</p>
       </article>
     `
     )
@@ -82,6 +115,23 @@ function renderCards(items) {
  */
 export async function loadDashboardData() {
   // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    populateCategories(allItems);
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -90,6 +140,27 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const categoryValue = categoryFilter.value;
+
+  const filteredItems = allItems.filter((item) => {
+    const title = (item.title ?? "").toLowerCase();
+    const description = (item.description ?? "").toLowerCase();
+    const category = item.category ?? "";
+
+    const matchesSearch =
+      !searchTerm ||
+      title.includes(searchTerm) ||
+      description.includes(searchTerm) ||
+      category.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      categoryValue === "all" || category === categoryValue;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderCards(filteredItems);
 }
 
 // Event Listeners
