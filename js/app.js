@@ -81,7 +81,22 @@ function renderCards(items) {
  *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
  */
 export async function loadDashboardData() {
-  // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -89,7 +104,24 @@ export async function loadDashboardData() {
  * then pass the filtered array to `renderCards()`.
  */
 export function applyFilters() {
-  // Write your search + category filter logic here
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
+
+  const filteredItems = allItems.filter((item) => {
+    const matchesSearch =
+      !searchTerm ||
+      item.title?.toLowerCase().includes(searchTerm) ||
+      item.body?.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      !selectedCategory ||
+      selectedCategory === "all" ||
+      String(item.userId) === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderCards(filteredItems);
 }
 
 // Event Listeners
