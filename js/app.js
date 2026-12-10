@@ -82,14 +82,48 @@ function renderCards(items) {
  */
 export async function loadDashboardData() {
   // Write your try / catch / finally implementation here
-}
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
 
+try {
+   
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    
+    loadingStateEl.classList.add("hidden");
+  }
+
+}
 /**
  * TODO (Part B): Filter `allItems` using `searchInput.value` and `categoryFilter.value`,
  * then pass the filtered array to `renderCards()`.
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const query = searchInput.value.trim().toLowerCase();
+  const group = categoryFilter.value;
+
+  const filtered = allItems.filter((item) => {
+    const matchesSearch =
+      item.title.toLowerCase().includes(query) ||
+      item.body.toLowerCase().includes(query);
+
+    const matchesGroup =
+      group === "all" || group === "" || String(item.userId) === group;
+
+    return matchesSearch && matchesGroup;
+  });
+
+  renderCards(filtered);
 }
 
 // Event Listeners
