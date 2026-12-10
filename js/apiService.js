@@ -22,11 +22,22 @@ const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
  */
 export async function fetchJson(url, options = {}) {
   // TODO (Step 1): Execute fetch(url, { ...options, headers: { Accept: "application/json", ...options.headers } })
-  // TODO (Step 2): Check if (!response.ok) -> throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`)
+  try{
+     const response= await fetch(url, {
+  ...options,  headers: {  Accept: "application/json",  ...options.headers  },
+});
+ // TODO (Step 2): Check if (!response.ok) -> throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`)
+ if(!response.ok){
+  throw new Error(`HTTP Error ${response.status}: ${response.statusText || "Request failed"}`);
+ }
   // TODO (Step 3): Return await response.json()
-  throw new Error("fetchJson() is not implemented yet.");
+  return await response.json();
+  }
+ catch(error){
+    console.log(error);
+    throw error ;
+ } 
 }
-
 /**
  * 2. Retrieves dashboard records from the configured public REST API.
  * - Calls `fetchJson(DEFAULT_API_URL)` (or your chosen CORS-friendly public API).
@@ -36,5 +47,32 @@ export async function fetchJson(url, options = {}) {
  */
 export async function getDashboardItems() {
   // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
-  return [];
+  const rawData = await fetchJson(DEFAULT_API_URL);
+  const items = Array.isArray(rawData) ? rawData : [];
+
+  return items.map((item, index) => {
+    const rawId = item?.id ?? index + 1;
+    const rawUserId = item?.userId ?? 0;
+
+    if (typeof rawId !== "string" && typeof rawId !== "number") {
+      throw new Error("Invalid id: must be a string or number");
+    }
+    if (typeof rawUserId !== "string" && typeof rawUserId !== "number") {
+      throw new Error("Invalid userId: must be a string or number");
+    }
+
+    const title = typeof item?.title === "string" ? item.title.trim() : "";
+    const body = typeof item?.body === "string" ? item.body.trim() : "";
+
+    if (!title) {
+      throw new Error("Invalid title: must be a non-empty string");
+    }
+
+    return {
+      id: typeof rawId === "string" ? rawId.trim() : rawId,
+      userId: typeof rawUserId === "string" ? rawUserId.trim() : rawUserId,
+      title,
+      body,
+    };
+  });
 }
