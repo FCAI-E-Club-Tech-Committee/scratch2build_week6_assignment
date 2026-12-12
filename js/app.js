@@ -30,7 +30,6 @@ let allItems = [];
 /**
  * Updates the header status badge (`IDLE`, `LOADING`, `SUCCESS`, `EMPTY`, `ERROR`).
  */
-
 function setStatusPill(state, label = state) {
   statusPill.dataset.state = state.toLowerCase();
   statusPill.textContent = label;
@@ -39,7 +38,6 @@ function setStatusPill(state, label = state) {
 /**
  * Renders an array of records into `#cards-grid`, or toggles `#empty-state` if empty.
  */
-
 function renderCards(items) {
   if (!items || items.length === 0) {
     cardsGridEl.innerHTML = "";
@@ -47,10 +45,10 @@ function renderCards(items) {
     setStatusPill("EMPTY", "0 MATCHES");
     return;
   }
- 
+
   emptyStateEl.classList.add("hidden");
   setStatusPill("SUCCESS", `SHOWING ${items.length} ITEMS`);
- 
+
   cardsGridEl.innerHTML = items
     .map(
       (item) => `
@@ -82,18 +80,18 @@ function renderCards(items) {
  * 4. Inside `finally`:
  *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
  */
-
 export async function loadDashboardData() {
   loadingStateEl.classList.remove("hidden");
   errorStateEl.classList.add("hidden");
   emptyStateEl.classList.add("hidden");
   cardsGridEl.innerHTML = "";
   setStatusPill("LOADING");
- 
+
   try {
     allItems = await getDashboardItems();
     applyFilters();
   } catch (error) {
+    allItems = [];
     errorMessageEl.textContent = error.message;
     errorStateEl.classList.remove("hidden");
     setStatusPill("ERROR");
@@ -106,11 +104,10 @@ export async function loadDashboardData() {
  * TODO (Part B): Filter `allItems` using `searchInput.value` and `categoryFilter.value`,
  * then pass the filtered array to `renderCards()`.
  */
-
 export function applyFilters() {
   const query = searchInput.value.trim().toLowerCase();
   const group = categoryFilter.value;
- 
+
   const filtered = allItems.filter((item) => {
     const matchesSearch =
       item.title.toLowerCase().includes(query) ||
@@ -118,7 +115,7 @@ export function applyFilters() {
     const matchesGroup = group === "all" || String(item.userId) === group;
     return matchesSearch && matchesGroup;
   });
- 
+
   renderCards(filtered);
 }
 
