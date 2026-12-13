@@ -49,22 +49,25 @@ function renderCards(items) {
   emptyStateEl.classList.add("hidden");
   setStatusPill("SUCCESS", `SHOWING ${items.length} ITEMS`);
 
-  cardsGridEl.innerHTML = items
-    .map(
-      (item) => `
-      <article class="data-card">
-        <div>
-          <div class="card-meta">
-            <span>Record #${item.id}</span>
-            <span class="card-badge">Group ${item.userId ?? "General"}</span>
-          </div>
-          <h2>${item.title}</h2>
-        </div>
-        <p>${item.body}</p>
-      </article>
-    `
-    )
-    .join("");
+  cardsGridEl.innerHTML = "";
+
+items.forEach(({ id, userId, title, body }) => {
+  const card = document.createElement("article");
+  card.className = "data-card";
+
+  const meta = document.createElement("div");
+  meta.className = "card-meta";
+  meta.textContent = `Record #${id} • Group ${userId ?? "General"}`;
+
+  const h2 = document.createElement("h2");
+  h2.textContent = title;
+
+  const p = document.createElement("p");
+  p.textContent = body;
+
+  card.append(meta, h2, p);
+  cardsGridEl.appendChild(card);
+});
 }
 
 /**
@@ -81,7 +84,23 @@ function renderCards(items) {
  *    - Hide `loadingStateEl` so the spinner always stops even if an error occurred.
  */
 export async function loadDashboardData() {
-  // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+    allItems=[];
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -89,7 +108,24 @@ export async function loadDashboardData() {
  * then pass the filtered array to `renderCards()`.
  */
 export function applyFilters() {
-  // Write your search + category filter logic here
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
+
+  const filteredItems = allItems.filter((item) => {
+    const matchesSearch =
+      !searchTerm ||
+      item.title?.toLowerCase().includes(searchTerm) ||
+      item.body?.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      !selectedCategory ||
+      selectedCategory === "all" ||
+      String(item.userId) === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderCards(filteredItems);
 }
 
 // Event Listeners
