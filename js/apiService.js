@@ -41,36 +41,29 @@ export async function fetchJson(url, options = {}) {
  * @returns {Promise<Array<{ id: number|string, userId: number|string, title: string, body: string }>>}
  */
 export async function getDashboardItems() {
-  // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
   const rawData = await fetchJson(DEFAULT_API_URL);
-  if(!Array.isArray(rawData)){
-   throw new Error("Invalid data format");
+  if (!Array.isArray(rawData)) {
+    throw new Error("Invalid data format");
   }
-  const items= rawData;
 
-  return items.map((item, index) => {
-    const rawId = item?.id ?? index + 1;
-    const rawUserId = item?.userId ?? 0;
+  return rawData
+    .filter((item) => item && typeof item === "object")
+    .map((item, index) => {
+      const rawId = item.id ?? index + 1;
+      const rawUserId = item.userId ?? 0;
 
-    if (typeof rawId !== "string" && typeof rawId !== "number") {
-    // read it by gemini
-    }
-    if (typeof rawUserId !== "string" && typeof rawUserId !== "number") {
-     //read it gemini
-    }
+      const title =
+        typeof item.title === "string" && item.title.trim()
+          ? item.title.trim()
+          : "Untitled Record";
 
-    const title = typeof item?.title === "string" ? item.title.trim() : "";
-    const body = typeof item?.body === "string" ? item.body.trim() : "";
+      const body = typeof item.body === "string" ? item.body.trim() : "";
 
-    if (!title) {
-      throw new Error("Invalid title: must be a non-empty string");
-    }
-
-    return {
-      id: typeof rawId === "string" ? rawId.trim() : rawId,
-      userId: typeof rawUserId === "string" ? rawUserId.trim() : rawUserId,
-      title,
-      body,
-    };
-  });
+      return {
+        id: typeof rawId === "string" ? rawId.trim() : rawId,
+        userId: typeof rawUserId === "string" ? rawUserId.trim() : rawUserId,
+        title,
+        body,
+      };
+    });
 }
