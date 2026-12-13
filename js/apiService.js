@@ -6,8 +6,7 @@
  * Implement modular, fault-tolerant REST API fetching functions using
  * async/await, fetch(), and explicit HTTP status guards (!response.ok).
  */
-
-const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
+const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=100";
 
 /**
  * 1. Core HTTP JSON helper.
@@ -22,7 +21,7 @@ const DEFAULT_API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=24";
  */
 export async function fetchJson(url, options = {}) {
   // TODO (Step 1): Execute fetch(url, { ...options, headers: { Accept: "application/json", ...options.headers } })
-  try{
+  
      const response= await fetch(url, {
   ...options,  headers: {  Accept: "application/json",  ...options.headers  },
 });
@@ -32,11 +31,7 @@ export async function fetchJson(url, options = {}) {
  }
   // TODO (Step 3): Return await response.json()
   return await response.json();
-  }
- catch(error){
-    console.log(error);
-    throw error ;
- } 
+  
 }
 /**
  * 2. Retrieves dashboard records from the configured public REST API.
@@ -48,17 +43,20 @@ export async function fetchJson(url, options = {}) {
 export async function getDashboardItems() {
   // TODO (Step 4): Fetch and return items using fetchJson(DEFAULT_API_URL)
   const rawData = await fetchJson(DEFAULT_API_URL);
-  const items = Array.isArray(rawData) ? rawData : [];
+  if(!Array.isArray(rawData)){
+   throw new Error("Invalid data format");
+  }
+  const items= rawData;
 
   return items.map((item, index) => {
     const rawId = item?.id ?? index + 1;
     const rawUserId = item?.userId ?? 0;
 
     if (typeof rawId !== "string" && typeof rawId !== "number") {
-      throw new Error("Invalid id: must be a string or number");
+    // read it by gemini
     }
     if (typeof rawUserId !== "string" && typeof rawUserId !== "number") {
-      throw new Error("Invalid userId: must be a string or number");
+     //read it gemini
     }
 
     const title = typeof item?.title === "string" ? item.title.trim() : "";

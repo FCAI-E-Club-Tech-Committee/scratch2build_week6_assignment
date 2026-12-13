@@ -49,22 +49,25 @@ function renderCards(items) {
   emptyStateEl.classList.add("hidden");
   setStatusPill("SUCCESS", `SHOWING ${items.length} ITEMS`);
 
-  cardsGridEl.innerHTML = items
-    .map(
-      (item) => `
-      <article class="data-card">
-        <div>
-          <div class="card-meta">
-            <span>Record #${item.id}</span>
-            <span class="card-badge">Group ${item.userId ?? "General"}</span>
-          </div>
-          <h2>${item.title}</h2>
-        </div>
-        <p>${item.body}</p>
-      </article>
-    `
-    )
-    .join("");
+  cardsGridEl.innerHTML = "";
+
+items.forEach(({ id, userId, title, body }) => {
+  const card = document.createElement("article");
+  card.className = "data-card";
+
+  const meta = document.createElement("div");
+  meta.className = "card-meta";
+  meta.textContent = `Record #${id} • Group ${userId ?? "General"}`;
+
+  const h2 = document.createElement("h2");
+  h2.textContent = title;
+
+  const p = document.createElement("p");
+  p.textContent = body;
+
+  card.append(meta, h2, p);
+  cardsGridEl.appendChild(card);
+});
 }
 
 /**
@@ -94,6 +97,7 @@ export async function loadDashboardData() {
     errorMessageEl.textContent = error.message;
     errorStateEl.classList.remove("hidden");
     setStatusPill("ERROR");
+    allItems=[];
   } finally {
     loadingStateEl.classList.add("hidden");
   }
